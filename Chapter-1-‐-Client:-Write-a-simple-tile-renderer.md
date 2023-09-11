@@ -20,6 +20,8 @@ For simplicity we also stick to 8x8 pixel tiles but reduce the screen space a li
 - 256 different tiles
 
 Here is the tileset we are going to use for the first iteration. It's simply a rip from the IBM CGA video card which actually used 8x8 pixel "images" as the glyphs. You can see there are 256 different characters and they are layout in the ASCII order. So we can easily write simple functions to print text on the screen.
+
+
 ![IBM CGA Tileset](https://github.com/kieselsteini/tiny-mmo/blob/301782f7980fb98b3638d1e6961817c22f293fba/doc/tiles.png)
 
 # The tile screen
@@ -83,5 +85,6 @@ static void run_tick(void) {
 See the whole [source code](https://github.com/kieselsteini/tiny-mmo/tree/6232aa0884988e9e7cd42345e4c0a7a1a5e456be) for the current state of the implementation.
 
 The final output should look something like this:
+
 
 ![Client 0](https://github.com/kieselsteini/tiny-mmo/blob/6232aa0884988e9e7cd42345e4c0a7a1a5e456be/doc/client00.png)
