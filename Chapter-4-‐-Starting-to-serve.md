@@ -82,3 +82,32 @@ Look at this. This is all we need to create an IPv4 UDP socket. The last ```fcnt
         panic("fcntl() failed: %s", strerror(errno));
 ```
 
+## Receiving data
+Most work is actually done in this function.
+```c
+// receive UDP packets
+static void receive_packets(void) {
+    for (;;) {
+        // receive next UDP packet if available
+        uint8_t data[1024];
+        struct sockaddr_in addr = {0};
+        socklen_t addr_len = sizeof(addr);
+        int received = recvfrom(state.net.udp, data, sizeof(data), 0, (struct sockaddr*)&addr, &addr_len);
+        if (received <= 0) return;
+        if (received < 5) continue;
+        // find client for this packet
+        client_t *client = create_client(addr);
+        if (client == NULL) continue;
+        // handle the client and receive the input
+        const uint32_t tick = read_uint32(&data[0]);
+        if (tick <= client->net.recv_tick) continue;
+        client->net.last_tick = state.tick;
+        client->net.recv_tick = tick;
+        client->input.pressed = (~client->input.down) & data[4];
+        client->input.down = data[4];
+    }
+}
+```
+
+As you can see, we start an endless loop receiving packets from the UDP socket. If 0 or less bytes are received, there is no packet left, so we can quit the function. If the received packet has not the size of 5 bytes, we ignore it and try to receive the next one. Then we try to find the client in our array and quit if no client can be allocated. Now comes the counter code which is also simple. Decode the first 4 bytes of the packet as a big-endian 32-bit integer. Check if this ```tick``` is greater than what we already received. If this is the case, we just set the current server tick as the last tick we received data. Save also the received tick as the last received tick in the client. The last 2 lines will simply update the ```pressed``` 8-bit structure with buttons which were "just" pressed in this frame and save also all buttons which are down.
+ 
