@@ -49,4 +49,9 @@ static void apply_button(const button_t button, const bool down) {
 }
 ```
 
+As a small side note here. You have to "open" a gamecontroller when SDL emits a "controller added" event. Note that there is no error handling, but it should work anyways.
+```C
+case SDL_CONTROLLERDEVICEADDED: SDL_GameControllerOpen(ev.cdevice.which); break;
+```
+
 You can see the whole [source here](https://github.com/kieselsteini/tiny-mmo/tree/b723107d88d94a9a2bae6605ea1b0aaba625c08a).
